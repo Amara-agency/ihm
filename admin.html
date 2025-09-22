@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة إدارة العقارات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .property-list {
+            margin-top: 40px;
+        }
+
+        .property-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .property-actions {
+            margin-top: 10px;
+        }
+
+        .property-actions button {
+            width: auto;
+            margin: 5px;
+            padding: 8px 15px;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>لوحة إدارة العقارات</h1>
+
+        <h2>إضافة عقار جديد</h2>
+        <form id="propertyForm">
+            <div class="form-group">
+                <label for="propertyId">معرِّف العقار (رقم فريد)</label>
+                <input type="text" id="propertyId" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyTitle">عنوان العقار</label>
+                <input type="text" id="propertyTitle" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyLocation">موقع العقار</label>
+                <input type="text" id="propertyLocation" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyPrice">السعر</label>
+                <input type="text" id="propertyPrice" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyArea">المساحة (م²)</label>
+                <input type="number" id="propertyArea" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyBedrooms">عدد الغرف</label>
+                <input type="number" id="propertyBedrooms" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyBathrooms">عدد الحمامات</label>
+                <input type="number" id="propertyBathrooms" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyFloor">الطابق</label>
+                <input type="number" id="propertyFloor" required>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyType">نوع العقار</label>
+                <select id="propertyType" required>
+                    <option value="بيع">بيع</option>
+                    <option value="إيجار">إيجار</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyDescription">وصف العقار</label>
+                <textarea id="propertyDescription" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="propertyImages">روابط الصور (كل رابط في سطر منفصل)</label>
+                <textarea id="propertyImages" required></textarea>
+            </div>
+
+            <h3>معلومات الاتصال</h3>
+            <div class="form-group">
+                <label for="contactName">اسم المسؤول</label>
+                <input type="text" id="contactName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contactPhone">رقم الهاتف</label>
+                <input type="text" id="contactPhone" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contactEmail">البريد الإلكتروني</label>
+                <input type="email" id="contactEmail" required>
+            </div>
+
+            <button type="submit">حفظ العقار</button>
+        </form>
+
+        <div class="property-list">
+            <h2>العقارات المسجلة</h2>
+            <div id="propertiesList"></div>
+        </div>
+    </div>
+
+    <script>
+        // دالة لحفظ العقار في localStorage
+        function saveProperty(event) {
+            event.preventDefault();
+
+            const property = {
+                id: document.getElementById('propertyId').value,
+                title: document.getElementById('propertyTitle').value,
+                location: document.getElementById('propertyLocation').value,
+                price: document.getElementById('propertyPrice').value,
+                area: document.getElementById('propertyArea').value,
+                bedrooms: document.getElementById('propertyBedrooms').value,
+                bathrooms: document.getElementById('propertyBathrooms').value,
+                floor: document.getElementById('propertyFloor').value,
+                type: document.getElementById('propertyType').value,
+                description: document.getElementById('propertyDescription').value,
+                images: document.getElementById('propertyImages').value.split('\n').filter(url => url.trim() !== ''),
+                contact: {
+                    name: document.getElementById('contactName').value,
+                    phone: document.getElementById('contactPhone').value,
+                    email: document.getElementById('contactEmail').value
+                }
+            };
+
+            // الحصول على البيانات الحالية من localStorage
+            let properties = JSON.parse(localStorage.getItem('properties')) || {};
+
+            // إضافة أو تحديث العقار
+            properties[property.id] = property;
+
+            // حفظ البيانات في localStorage
+            localStorage.setItem('properties', JSON.stringify(properties));
+
+            alert('تم حفظ العقار بنجاح!');
+
+            // إعادة تعيين النموذج
+            document.getElementById('propertyForm').reset();
+
+            // تحديث قائمة العقارات
+            displayProperties();
+        }
+
+        // دالة لعرض العقارات المسجلة
+        function displayProperties() {
+            const propertiesList = document.getElementById('propertiesList');
+            const properties = JSON.parse(localStorage.getItem('properties')) || {};
+
+            if (Object.keys(properties).length === 0) {
+                propertiesList.innerHTML = '<p>لا توجد عقارات مسجلة بعد.</p>';
+                return;
+            }
+
+            propertiesList.innerHTML = '';
+
+            for (const id in properties) {
+                const property = properties[id];
+                const propertyItem = document.createElement('div');
+                propertyItem.className = 'property-item';
+                propertyItem.innerHTML = `
+                    <h3>${property.title}</h3>
+                    <p><strong>الموقع:</strong> ${property.location}</p>
+                    <p><strong>السعر:</strong> ${property.price}</p>
+                    <p><strong>النوع:</strong> ${property.type}</p>
+                    <div class="property-actions">
+                        <button onclick="viewProperty(${id})">عرض</button>
+                        <button onclick="editProperty(${id})">تعديل</button>
+                        <button class="delete-btn" onclick="deleteProperty(${id})">حذف</button>
+                    </div>
+                `;
+                propertiesList.appendChild(propertyItem);
+            }
+        }
+
+        // دالة لعرض العقار في صفحة التفاصيل
+        function viewProperty(id) {
+            window.open(`property-details.html?id=${id}`, '_blank');
+        }
+
+        // دالة لتعديل العقار
+        function editProperty(id) {
+            const properties = JSON.parse(localStorage.getItem('properties')) || {};
+            const property = properties[id];
+
+            if (property) {
+                document.getElementById('propertyId').value = property.id;
+                document.getElementById('propertyTitle').value = property.title;
+                document.getElementById('propertyLocation').value = property.location;
+                document.getElementById('propertyPrice').value = property.price;
+                document.getElementById('propertyArea').value = property.area;
+                document.getElementById('propertyBedrooms').value = property.bedrooms;
+                document.getElementById('propertyBathrooms').value = property.bathrooms;
+                document.getElementById('propertyFloor').value = property.floor;
+                document.getElementById('propertyType').value = property.type;
+                document.getElementById('propertyDescription').value = property.description;
+                document.getElementById('propertyImages').value = property.images.join('\n');
+                document.getElementById('contactName').value = property.contact.name;
+                document.getElementById('contactPhone').value = property.contact.phone;
+                document.getElementById('contactEmail').value = property.contact.email;
+            }
+        }
+
+        // دالة لحذف العقار
+        function deleteProperty(id) {
+            if (confirm('هل أنت متأكد من أنك تريد حذف هذا العقار؟')) {
+                const properties = JSON.parse(localStorage.getItem('properties')) || {};
+                delete properties[id];
+                localStorage.setItem('properties', JSON.stringify(properties));
+                displayProperties();
+                alert('تم حذف العقار بنجاح');
+            }
+        }
+
+        // ربط نموذج الإدخال بدالة الحفظ
+        document.getElementById('propertyForm').addEventListener('submit', saveProperty);
+
+        // عرض العقارات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', displayProperties);
+    </script>
+</body>
+
+</html>
